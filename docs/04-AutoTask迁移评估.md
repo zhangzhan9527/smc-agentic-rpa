@@ -102,4 +102,28 @@
 7. 再补齐完整 Flow Registry、人工介入和运维能力。
 
 Agent Studio 的 MVP 可以与 Runtime 迁移并行推进，但必须共享同一套 Flow Package 和执行契约，避免 Agent 生成的 Flow 与生产 Runtime 不兼容。
-undefined
+
+
+---
+
+## 8. 架构定位补充：AutoTask 是首个调用方，不是平台本身
+
+迁移完成后，AutoTask 只是一个通过统一 API 使用平台能力的业务 Web 应用。平台不得依赖 AutoTask 的 UI、数据库、用户体系或部署实例才能启动、调度和执行任务。
+
+平台核心不得出现 AutoTask 专属业务分支。OA、CRM、SRM、ERP、Octop 等系统应使用同一套 Caller 身份、Flow 授权、Task API、状态、结果、错误、Artifact 和 Webhook 契约。
+
+## 9. AutoTask 改造后的职责边界
+
+AutoTask 保留业务页面、业务配置、业务数据、业务校验、业务记录和结果展示。自动化执行请求通过统一 Task API 提交，任务执行状态以平台为准；AutoTask 可将平台状态映射到自己的业务状态。
+
+AutoTask 不再负责平台级 Worker 调度、Flow Runtime、Browser Runtime、Flow 版本发布、执行队列和执行证据权威存储。
+
+## 10. 迁移完成标准
+
+- 新平台在没有 AutoTask UI、数据库和部署实例时仍可独立运行。
+- AutoTask 通过标准 Task API 创建任务、查询状态和获取结果。
+- 一个独立模拟业务系统可以不修改平台核心代码完成相同接入。
+- 平台核心没有按调用方名称编写的业务分支。
+- 同一个 Flow 可以授权给多个 Caller，且任务和 Artifact 权限隔离。
+- 任务失败时产生可供诊断 Agent 使用的 Incident 和执行证据。
+- Agent 修复生成候选版本，不覆盖正式版本；发布和生产重试遵循独立授权与幂等策略。

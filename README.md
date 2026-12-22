@@ -1,41 +1,39 @@
 # SMC Agentic RPA
 
-面向企业业务系统的智能自动化开发与执行平台。
+**面向企业多业务系统的统一 RPA 执行、AI Flow 开发与自主运维平台。**
 
-**核心定位：让 AI Agent 像开发人员一样创建、调试、测试和维护自动化 Flow；由独立 Runtime 稳定执行经过验证和发布的 Flow。**
+本项目不是 AutoTask 专用自动化工具。平台向 AutoTask、OA、CRM、SRM、ERP、Octop 及其他业务系统提供统一自动化执行服务；同时提供类似 Cursor 的 Agent，帮助开发、实施、运维和授权用户理解故障、定位原因，并在受控环境中修复和验证 Flow。
 
-## 项目边界
+## 两个最高级产品目标
 
-- **本项目（SMC Agentic RPA）**：提供 Flow Agent、Flow 开发环境、Flow 版本管理、自动化 Runtime、Worker、浏览器执行和统一 API/MCP。
-- **现有 AutoTask Workspace**：改造为业务 Web 应用，保留业务页面和业务逻辑，通过本平台 API 发起自动化任务、查询状态并展示结果。
-- **Octop / OA / CRM 等系统**：作为独立调用方，通过标准 API 或 MCP 使用自动化能力。
+1. **故障自主诊断与修复**：任务失败后自动采集日志、截图、DOM、Playwright Trace、运行环境和 Flow 版本等证据。用户或实施人员可以与诊断 Agent 对话，理解失败原因；Agent 可在隔离开发环境复现、修改、测试并提交修复候选版本。
+2. **统一、可扩展的执行平台**：任何业务系统都通过同一套 API / SDK / MCP 和任务协议调用 Flow。接入新系统、增加业务流程或增加 Flow，不应要求修改平台核心代码。
 
-AutoTask 不再是本平台的执行引擎，也不是本平台运行的前置依赖。
+## 核心架构原则
 
-## 核心原则
+- Agent 开发和维护 Flow，Runtime 执行已验证、已发布的不可变 Flow 版本。
+- 诊断与修复不是只读问答：Agent 要能读取授权证据、复现问题、修改代码、执行测试、生成候选版本。
+- 生产与开发隔离：Agent 默认在开发/测试沙箱工作；生产 Worker 只执行发布版本。自动修复不等于自动发布。
+- 平台核心与业务逻辑解耦：业务差异放在独立 Flow 包、Schema、配置和连接器中。
+- 调用方无关：AutoTask 是首个接入方，不是平台内置特例，也不是平台运行依赖。
+- 标准化契约优先：统一输入输出 Schema、任务状态、错误模型、幂等、回调和 Artifact 引用。
 
-1. Agent 开发 Flow，Runtime 执行已发布 Flow。
-2. 开发环境与生产执行环境隔离。
-3. 生产任务绑定不可变的 Flow 版本。
-4. 外部业务系统只传业务参数、接收结构化结果，不直接操作浏览器或 Worker。
-5. 第一阶段以 Python + Playwright 为主，先验证真实的 Flow Agent 开发闭环。
-6. 复用现有 AutoTask 中经过验证的执行能力，但不受其原有产品结构约束。
+## 系统边界
+
+- **SMC Agentic RPA**：Agent Center、Flow Center、Execution Center、Integration Center。
+- **AutoTask Workspace**：改造为业务 Web 应用，通过标准 API 发起任务和展示结果，不再承担平台级 Worker/Runtime 职责。
+- **其他业务系统**：通过标准接口接入，不需要理解 Playwright、DOM、浏览器会话或 Worker。
 
 ## 文档
 
 - [总体方案设计](docs/01-总体方案设计.md)
 - [产品需求规格说明书](docs/02-产品需求规格说明书.md)
 - [技术架构与关键决策](docs/03-技术架构与关键决策.md)
-- [现有 AutoTask 迁移评估](docs/04-AutoTask迁移评估.md)
+- [AutoTask 迁移评估](docs/04-AutoTask迁移评估.md)
+- [统一接入契约与故障自愈设计](docs/05-统一接入契约与故障自愈设计.md)
 
-## 第一阶段目标
+## 第一阶段验证目标
 
-以 SRM 自动录单为验证场景，实现：
+以 SRM 测试环境为首个 Flow 开发场景，同时验证平台不绑定 SRM/AutoTask：Agent 探索测试网站、编写 Python + Playwright Flow、运行并采集失败证据、诊断修复、回归测试、生成候选包；再通过统一 Task API 执行指定版本，并用独立模拟调用方验证通用性。
 
-需求描述 → Agent 探索网站 → 编写 Flow → 执行调试 → 分析失败并修复 → 回归测试 → 生成候选 Flow 包。
-
-验收重点不是 Agent 能否生成代码，而是它能否在隔离环境中独立完成可重复验证的 Flow 开发工作。
-
-## 当前状态
-
-项目处于方案和技术验证阶段。具体框架、数据库、队列、沙箱方案及现有代码复用范围，需结合 AutoTask 源码盘点和 MVP 技术验证确定。
+项目处于方案和技术验证阶段。具体技术框架和代码复用范围以源码审查、威胁建模和 MVP 验证为准。
